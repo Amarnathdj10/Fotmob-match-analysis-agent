@@ -1,0 +1,7 @@
+streamlit
+python-dotenv
+apify-client
+pydantic
+langchain-core
+langchain-google-genai
+langgraph
