@@ -158,7 +158,6 @@ def parse_number(val) -> float:
     m = re.search(r"[\d.]+", str(val))
     return float(m.group(0)) if m else 0.0
 
-
 # --- SIDEBAR: MATCH FINDER ---
 st.sidebar.title("⚽ Match Finder")
 mode = st.sidebar.radio("Find a match by:", ["Date Feed", "Match ID / URL"])
@@ -167,7 +166,13 @@ selected_match_id = None
 
 if mode == "Date Feed":
     picked_date = st.sidebar.date_input("Match Date", value=None, format="YYYY/MM/DD")
+    search_q = st.sidebar.text_input(
+        "Filter by team or league",
+        placeholder="e.g., Premier League, City",
+        disabled=(picked_date is None),
+    )
 
+    options = {}
     if picked_date is not None:
         date_str = picked_date.strftime("%Y%m%d")
         try:
@@ -177,7 +182,6 @@ if mode == "Date Feed":
             st.sidebar.error(f"Could not load feed: {e}")
             st.stop()
 
-        search_q = st.sidebar.text_input("Filter by team or league", placeholder="e.g., Premier League, City")
         if search_q:
             q = search_q.lower().strip()
             matches = [
@@ -194,23 +198,25 @@ if mode == "Date Feed":
                 f"{m['homeTeam']['name']} {m['homeTeam']['score']} - {m['awayTeam']['score']} {m['awayTeam']['name']} ({m.get('leagueName', '')})": str(m["matchId"])
                 for m in matches
             }
-            choice = st.sidebar.selectbox(
-                "Select a match",
-                list(options.keys()),
-                index=None,
-                placeholder="Choose a match...",
-            )
-            if choice:
-                selected_match_id = options[choice]
+
+    choice = st.sidebar.selectbox(
+        "Select a match",
+        list(options.keys()),
+        index=None,
+        placeholder="Pick a date first..." if picked_date is None else "Choose a match...",
+        disabled=(not options),
+    )
+    if choice:
+        selected_match_id = options[choice]
+
 else:
-    raw_input = st.sidebar.text_input("FotMob Match ID or URL", placeholder="e.g., 5795461")
+    raw_input = st.sidebar.text_input("Paste FotMob Match ID or URL", placeholder="e.g., 5795461")
     if raw_input:
         match_digits = re.search(r"\d{6,}", raw_input)
         if match_digits:
             selected_match_id = match_digits.group(0)
         else:
             st.sidebar.warning("Enter a valid 7-digit FotMob match ID.")
-
 
 # --- LANDING SCREEN (WHEN NO MATCH IS SELECTED) ---
 if not selected_match_id:
